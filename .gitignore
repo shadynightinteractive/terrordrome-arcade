@@ -1,0 +1,27 @@
+# build output: object files, debug exe, map file, payload.bin, and compiled binaries
+build/
+dist/
+*.exe
+*.dll
+*.o
+*.map
+
+# runtime / local game data
+game.ini
+hiscore.ini
+controller_map.txt
+*.log
+*.bmp
+*.player
+*.stage
+*.demo
+*.KGT
+*.wav
+*.mp4
+
+# editor / OS
+*.swp
+Thumbs.db
+desktop.ini
+.vscode/
+.vs/

@@ -1,0 +1,57 @@
+TERRORDROME ARCADE - source
+Build (Linux or Windows shell) with llvm-mingw (https://github.com/mstorsjo/llvm-mingw) and the
+SDL3 mingw development package (https://github.com/libsdl-org/SDL/releases, SDL3-devel-*-mingw):
+  CC=i686-w64-mingw32-clang SDL=<SDL3>/i686-w64-mingw32 ./build.sh
+Output: build/Terrordrome_Arcade.exe (needs SDL3.dll next to it).
+(Newer llvm-mingw / clang 23: add -fno-char8_t to the two C++ compile lines for fx/ and royale.cpp.)
+Engine: 2dfmDecomp (nonmatching branch) by evenclosercombat.
+Our code: src/arcade.c (arcade layer, MK features, operator menu, QA driver), src/plat.c (window,
+Direct3D 11 CRT presenter, SDL3 controllers), src/royale.cpp (CRT-Royale presenter), src/snd.c
+(SDL3 audio), src/video.c (Media Foundation title video), src/mech.c (fighting mechanics fixes),
+src/online_stub.c; rsrc/crt.hlsl (built-in CRT shader).
+fx/ is the ReShade FX compiler (BSD 3-clause, fx/LICENSE.md) that compiles shaders\crt-royale.fx.
+Engine hooks are marked "ARCADE". attic/ holds the removed DirectSound / DirectPlay files.
+Fonts: src/fonts.c draws the arcade titles (FINISH HIM!, FATALITY, GAME OVER, HIGH SCORES ...) with
+  arcade_art/fonts/Creepster-Regular.ttf (SIL OFL 1.1, licence next to it) through include/stb_truetype.h
+  (public domain), plain colour with a black drop shadow, and the numbers with the game's own digit
+  pictures (arcade_art/sprites/digits, exported from Terrordrome_Final.KGT: combo and timer digits).
+  All other text (and the titles, if the font file is missing) keeps the pixel font Press Start 2P
+  (SIL OFL 1.1), include/arcade_font_OFL.txt. Test: TD_SHOTEVERY=n saves font_NNN.bmp every n seconds.
+  arcade_log.txt says "arcade fonts: ready" the first time a title is drawn (test runs append to the log).
+CRT shader ideas: crt-geom (cgwg), crt-lottes (Timothy Lottes, public domain), Mega Bezel reflection idea.
+Test builds: TD_TEST=1 plus TD_QA=ladder|vs|chall|attract runs the game by itself (see arcade.c).
+Original game files: none are in the exe or the download. installer/install.c (build/Install.exe) reads the
+  player's own Terrordrome_2_10_3.exe (an Advanced Installer package: file table at its end, the first
+  0x200 bytes of each appended file inverted), unpacks its disk1.cab with Windows' cabinet.dll and writes
+  the 37 files listed in installer/install_files.h (SHA-256 checked; run again = repair), plus text.bmp
+  and 1.bmp, 2.bmp, 3.bmp copied out of the original game program's resources. The game reads those four
+  from its folder (resources.c no longer embeds them) and offers to start Install.exe when they are missing.
+  Install.exe [path] -quiet: no window, exit code 0 = complete, install_log.txt. (rsrc/assets/RC_BMP_*.bmp
+  are no longer used by the build.)
+Widescreen: [Arcade] WideScreen in game.ini (0 4:3, 1 3:2, 2 16:10, 3 16:9, 4 21:9, 5 the monitor's shape),
+  read at start (iArcadeWideWidth). The frame buffer is giFbW x 480 (plat.c vPlatWideInit / vPlatWideFrame);
+  fights use the whole width, other screens the middle 640. Only 16:9 has been run so far.
+Icon: the exe is built with rsrc/arcade.ico, a plain icon of our own (tools/make_plain_icon.ps1, Creepster "T").
+  src/icon.c draws terrordrome.ico in the game folder from the title logo (the 574x119 picture of the demo
+  "Game Select"): its first letter in white on a red glow, 256/48/32/16 pixels. The window uses that file.
+  Install.exe starts the game once with TD_MAKEICON set (it makes the file and quits) and then replaces the
+  exe's icon pictures with it (UpdateResource). The Fighter Maker icon (rsrc/assets/EXE_ICO.ico) and
+  Terrordrome's own rsrc/terrordrome.ico are no longer built in.
+Widescreen, later: the picture shape is the operator menu's GAME PICTURE and changes while running
+  (vPlatWideRequest -> a new frame buffer at the start of the next frame, main.c vDrawScene). Stage
+  pictures that belong to the screen, and layers that scroll too slowly to fill the wide view, are
+  stretched with the frame (engine.c vDrawKgtImageW).
+Motion smoothing: [Arcade] MotionSmoothing (operator menu MOTION SMOOTHING). The game runs 100 ticks a
+  second; each shown frame is drawn for an evenly advancing moment between the last two ticks, with every
+  object and the camera moved in between for the drawing only (main.c vSmoothBeforeTick / vSmoothFrame).
+  vHandleDrawing is split into vDrawScene (objects) and vDrawTop (overlays, showing) for it.
+Layout and download (later): the download is Install.exe, README.txt and the folder original (with a readme:
+  the player puts Terrordrome_2_10_3.exe there). Install.exe starts working at once, shows its five steps and
+  a progress bar, and builds: Terrordrome_Arcade.exe and SDL3.dll next to itself (from its resource PAYLOAD,
+  tools/make_payload.py) and the folder game with everything the game opens - fighters\, stages\, screens\
+  (the original's .player/.stage/.demo), Terrordrome_Final.KGT and the pictures, arcade_art, shaders, presets,
+  licences, and what the game writes (game.ini, logs). The game makes game\ its directory at start (main.c
+  WinMain) and looks into those three folders (gszSubFighters/-Stages/-Screens); a folder with everything
+  next to the exe (the old layout, the development folder) still works. Right files of the old layout are
+  moved into place by Install.exe, not copied again.
+  build/sdl_dev holds the SDL3 mingw development package (SDL=build/sdl_dev/SDL3-3.4.18/i686-w64-mingw32).

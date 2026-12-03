@@ -1,0 +1,23 @@
+// icon and version of Terrordrome_Arcade.exe (shown by Explorer).  arcade.ico is our own plain icon
+// (tools/make_plain_icon.ps1); Install.exe swaps in the one made from the game's logo on the player's PC.
+1 ICON "arcade.ico"
+1 VERSIONINFO
+FILEVERSION 3,0,0,0
+PRODUCTVERSION 3,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Terrordrome Arcade"
+      VALUE "ProductName", "Terrordrome Arcade"
+      VALUE "FileVersion", "3.0"
+      VALUE "ProductVersion", "3.0"
+      VALUE "OriginalFilename", "Terrordrome_Arcade.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
